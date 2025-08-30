@@ -1,0 +1,194 @@
+let users = [
+    { name: 'admin', password: 'admin123', role: 'admin' },
+    { name: 'user', password: 'user123', role: 'user' }
+];
+
+let products = [
+    { name: 'Produkt A', quantity: 10 },
+    { name: 'Produkt B', quantity: 5 }
+];
+
+let transactions = [];
+
+let currentUser = null;
+
+const loginForm = document.getElementById('login-form');
+const registerForm = document.getElementById('register-form');
+const dashboard = document.getElementById('dashboard');
+const adminActions = document.getElementById('admin-actions');
+const productSelect = document.getElementById('product-select');
+const quantityInput = document.getElementById('quantity');
+const buyButton = document.getElementById('buy-btn');
+const sellButton = document.getElementById('sell-btn');
+const cancelButton = document.getElementById('cancel-btn');
+const resetUsersButton = document.getElementById('reset-users-btn');
+const resetHistoryButton = document.getElementById('reset-history-btn');
+const resetInventoryButton = document.getElementById('reset-inventory-btn');
+const exportHistoryButton = document.getElementById('export-history-btn');
+const logoutButton = document.getElementById('logout-btn');
+const saveProductButton = document.getElementById('save-product-btn');
+const newProductNameInput = document.getElementById('new-product-name');
+const newProductQuantityInput = document.getElementById('new-product-quantity');
+const userNameSpan = document.getElementById('user-name');
+const toRegisterLink = document.getElementById('to-register');
+const toLoginLink = document.getElementById('to-login');
+const loginButton = document.getElementById('login-btn');
+const registerButton = document.getElementById('register-btn');
+
+function loadProducts() {
+    productSelect.innerHTML = '';
+    products.forEach((product, index) => {
+        let option = document.createElement('option');
+        option.value = index;
+        option.textContent = `${product.name} (Verfügbar: ${product.quantity})`;
+        productSelect.appendChild(option);
+    });
+}
+
+function loadTransactions() {
+    const tbody = document.getElementById('transaction-history').querySelector('tbody');
+    tbody.innerHTML = '';
+    transactions.forEach(transaction => {
+        let row = document.createElement('tr');
+        row.innerHTML = `
+            <td class="${transaction.action}">${transaction.action}</td>
+            <td>${transaction.product}</td>
+            <td>${transaction.quantity}</td>
+            <td>${transaction.date}</td>
+            <td>${transaction.user}</td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+function showDashboard(user) {
+    loginForm.classList.add('hidden');
+    registerForm.classList.add('hidden');
+    dashboard.classList.remove('hidden');
+    userNameSpan.textContent = user.name;
+    loadProducts();
+    loadTransactions();
+
+    if (user.role === 'admin') {
+        adminActions.classList.remove('hidden');
+        exportHistoryButton.classList.remove('hidden');
+    } else {
+        adminActions.classList.add('hidden');
+        exportHistoryButton.classList.add('hidden');
+    }
+}
+
+function resetUsers() {
+    users = [{ name: 'admin', password: 'admin123', role: 'admin' }];
+    alert('Alle Benutzer wurden zurückgesetzt.');
+}
+
+function resetInventory() {
+    products = [];
+    loadProducts();
+    alert('Lagerbestand zurückgesetzt.');
+}
+
+function resetHistory() {
+    transactions = [];
+    loadTransactions();
+    alert('Transaktionsverlauf zurückgesetzt.');
+}
+
+function addProduct() {
+    const productName = newProductNameInput.value;
+    const productQuantity = parseInt(newProductQuantityInput.value);
+    if (productName && !isNaN(productQuantity)) {
+        products.push({ name: productName, quantity: productQuantity });
+        loadProducts();
+        newProductNameInput.value = '';
+        newProductQuantityInput.value = '';
+    }
+}
+
+function recordTransaction(action, productIndex, quantity) {
+    const product = products[productIndex];
+    transactions.push({
+        action,
+        product: product.name,
+        quantity,
+        date: new Date().toLocaleString(),
+        user: currentUser.name
+    });
+    loadTransactions();
+}
+
+function handleTransaction(action) {
+    const productIndex = productSelect.value;
+    const quantity = parseInt(quantityInput.value);
+
+    if (productIndex >= 0 && !isNaN(quantity) && quantity > 0) {
+        const product = products[productIndex];
+        if (action === 'buy' && currentUser.role === 'admin') {
+            product.quantity += quantity;
+            recordTransaction('buy', productIndex, quantity);
+        } else if (action === 'sell') {
+            if (product.quantity >= quantity) {
+                product.quantity -= quantity;
+                recordTransaction('sell', productIndex, quantity);
+            } else {
+                alert('Nicht genügend Menge im Lager!');
+            }
+        } else if (action === 'cancel') {
+            recordTransaction('cancel', productIndex, quantity);
+        }
+        loadProducts();
+    } else {
+        alert('Ungültige Menge oder Produkt!');
+    }
+}
+
+// Event Listeners
+loginButton.addEventListener('click', () => {
+    const username = document.getElementById('login-name').value;
+    const password = document.getElementById('login-password').value;
+
+    const user = users.find(u => u.name === username && u.password === password);
+    if (user) {
+        currentUser = user;
+        showDashboard(user);
+    } else {
+        alert('Falscher Benutzername oder Passwort!');
+    }
+});
+
+registerButton.addEventListener('click', () => {
+    const username = document.getElementById('register-name').value;
+    const password = document.getElementById('register-password').value;
+    const role = document.getElementById('register-role').value;
+
+    users.push({ name: username, password: password, role: role });
+    alert('Registrierung erfolgreich!');
+    toLoginLink.click();
+});
+
+toRegisterLink.addEventListener('click', () => {
+    loginForm.classList.add('hidden');
+    registerForm.classList.remove('hidden');
+});
+
+toLoginLink.addEventListener('click', () => {
+    registerForm.classList.add('hidden');
+    loginForm.classList.remove('hidden');
+});
+
+resetUsersButton.addEventListener('click', resetUsers);
+resetInventoryButton.addEventListener('click', resetInventory);
+resetHistoryButton.addEventListener('click', resetHistory);
+
+saveProductButton.addEventListener('click', addProduct);
+buyButton.addEventListener('click', () => handleTransaction('buy'));
+sellButton.addEventListener('click', () => handleTransaction('sell'));
+cancelButton.addEventListener('click', () => handleTransaction('cancel'));
+
+logoutButton.addEventListener('click', () => {
+    currentUser = null;
+    dashboard.classList.add('hidden');
+    loginForm.classList.remove('hidden');
+});
+

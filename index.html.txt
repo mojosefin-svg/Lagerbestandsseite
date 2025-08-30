@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Login-Formular -->
+    <div id="login-form">
+        <h2>Login</h2>
+        <input type="text" id="login-name" placeholder="Benutzername" required />
+        <input type="password" id="login-password" placeholder="Passwort" required />
+        <button id="login-btn">Einloggen</button>
+        <a href="#" id="to-register">Noch keinen Account? Registrieren</a>
+    </div>
+
+    <!-- Registrierungs-Formular -->
+    <div id="register-form" class="hidden">
+        <h2>Registrieren</h2>
+        <input type="text" id="register-name" placeholder="Benutzername" required />
+        <input type="password" id="register-password" placeholder="Passwort" required />
+        <select id="register-role">
+            <option value="user">Benutzer</option>
+            <option value="admin">Admin</option>
+        </select>
+        <button id="register-btn">Registrieren</button>
+        <a href="#" id="to-login">Schon ein Konto? Einloggen</a>
+    </div>
+
+    <!-- Dashboard (sichtbar nach Login) -->
+    <div id="dashboard" class="hidden">
+        <h1>Willkommen, <span id="user-name"></span></h1>
+
+        <!-- Admin-Panel -->
+        <div id="admin-actions" class="hidden">
+            <h3>Admin Aktionen</h3>
+            <button id="reset-users-btn">Alle Benutzer zurücksetzen</button>
+            <button id="reset-history-btn">Transaktionsverlauf zurücksetzen</button>
+            <button id="reset-inventory-btn">Lagerbestand zurücksetzen</button>
+            <h3>Produkt hinzufügen</h3>
+            <input type="text" id="new-product-name" placeholder="Produktname" />
+            <input type="number" id="new-product-quantity" placeholder="Menge" />
+            <button id="save-product-btn">Produkt speichern</button>
+        </div>
+
+        <!-- Lagerbestand -->
+        <h3>Produkte im Lagerbestand</h3>
+        <select id="product-select">
+            <!-- Produkte werden hier dynamisch geladen -->
+        </select>
+        <input type="number" id="quantity" placeholder="Menge" />
+        <button id="buy-btn" class="buy">Kaufen</button>
+        <button id="sell-btn" class="sell">Verkaufen</button>
+        <button id="cancel-btn" class="cancel">Stornieren</button>
+
+        <!-- Transaktionshistorie -->
+        <h3>Transaktionshistorie</h3>
+        <table id="transaction-history">
+            <thead>
+                <tr>
+                    <th>Aktion</th>
+                    <th>Produkt</th>
+                    <th>Menge</th>
+                    <th>Datum</th>
+                    <th>Benutzer</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Transaktionen werden hier dynamisch geladen -->
+            </tbody>
+        </table>
+
+        <button id="export-history-btn" class="hidden">Transaktionshistorie exportieren</button>
+
+        <button id="logout-btn" class="logout">Abmelden</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
+
